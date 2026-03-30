@@ -1,6 +1,34 @@
+"use client";
+
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '@/contexts/AuthContext';
 import AdminSidebar from "@/components/AdminSidebar";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+  const { user, loading } = useAuth();
+
+  useEffect(() => {
+    if (!loading && !user) {
+      router.push("/login");
+    } else if (!loading && user && user.role !== 'admin' && !user.isAdmin) {
+      router.push("/dashboard");
+    }
+  }, [loading, user, router]);
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-gray-50">
+        <div className="text-gray-500 text-lg">Loading...</div>
+      </div>
+    );
+  }
+
+  if (!user || (user.role !== 'admin' && !user.isAdmin)) {
+    return null;
+  }
+
   return (
     <div className="flex min-h-screen bg-gray-50">
       <div className="hidden md:block">

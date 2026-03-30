@@ -1,4 +1,7 @@
 "use client";
+import { useState, useEffect, useRef } from 'react';
+import { apiFetch } from '@/lib/api';
+import { checkBackendHealth } from '@/lib/healthCheck';
 import AdminLayout from "@/layouts/AdminLayout";
 import AdminPanelCard from "@/components/AdminPanelCard";
 import AdminTable from "@/components/AdminTable";
@@ -6,7 +9,6 @@ import AdminSectionTabs from "@/components/AdminSectionTabs";
 import LoadingState from "@/components/LoadingState";
 import EmptyState from "@/components/EmptyState";
 import ErrorState from "@/components/ErrorState";
-import { useState } from "react";
 
 const sections = [
   { key: "users", label: "Users" },
@@ -17,33 +19,158 @@ const sections = [
   { key: "config", label: "Config" },
 ];
 
-const mockUsers = [
-  { Name: "Jane Doe", Email: "jane@example.com", Role: "User", Status: "Active" },
-  { Name: "John Admin", Email: "admin@lonaat.com", Role: "Admin", Status: "Active" },
-];
-const mockListings = [
-  { Title: "3BR Apartment", Type: "Real Estate", Status: "Pending" },
-  { Title: "Toyota Corolla", Type: "Automobile", Status: "Approved" },
-];
-const mockPayments = [
-  { Date: "2026-03-01", Amount: "$49.00", User: "Jane Doe", Status: "Paid" },
-  { Date: "2026-02-01", Amount: "$99.00", User: "John Admin", Status: "Paid" },
-];
-const mockAI = [
-  { Name: "Campaign Generator", Status: "Active", Runs: "12" },
-  { Name: "Traffic Optimizer", Status: "Inactive", Runs: "5" },
-];
-const mockAnalytics = [
-  { Metric: "Active Users", Value: "1,234" },
-  { Metric: "Listings", Value: "87" },
-  { Metric: "Revenue", Value: "$12,340" },
-];
+interface User {
+  id: number;
+  name: string;
+  email: string;
+  role: string;
+  isActive: boolean;
+}
+
+interface Payment {
+  id: number;
+  amount: number;
+  status: string;
+  createdAt: string;
+  userId: number;
+}
+
+interface Listing {
+  id: number;
+  title: string;
+  type: string;
+  status: string;
+}
+
+interface Analytics {
+  total_users: number;
+  active_users: number;
+  total_products: number;
+  active_campaigns: number;
+  total_volume: number;
+  pending_withdrawals: number;
+  total_commissions: number;
+}
 
 export default function AdminDashboard() {
   const [active, setActive] = useState("users");
-  // Mock loading/error state
-  const [loading, setLoading] = useState(false); // set true to simulate loading
-  const [error, setError] = useState(""); // set to a string to simulate error
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  
+  // Real data state
+  const [users, setUsers] = useState<User[]>([]);
+  const [payments, setPayments] = useState<Payment[]>([]);
+  const [listings, setListings] = useState<Listing[]>([]);
+  const [analytics, setAnalytics] = useState<Analytics | null>(null);
+  const [aiAutomations, setAiAutomations] = useState<any[]>([]);
+  
+  // Prevent double API calls
+  const hasLoadedRef = useRef(false);
+
+  // Fetch admin data from real APIs
+  useEffect(() => {
+    if (hasLoadedRef.current) return;
+    hasLoadedRef.current = true;
+    loadAdminData();
+  }, []);
+
+  const loadAdminData = async () => {
+    setLoading(true);
+    setError("");
+    
+    try {
+      console.log('🔍 ADMIN PANEL - Checking backend health...');
+      const isHealthy = await checkBackendHealth();
+      
+      if (!isHealthy) {
+        throw new Error('Backend is not available. Please ensure the server is running on port 4000.');
+      }
+      
+      console.log('📊 ADMIN PANEL - Fetching real data from APIs...');
+      
+      // Fetch dashboard stats and users
+      const dashboardData = await apiFetch('/admin/dashboard');
+      
+      // Check for errors before processing
+      if (!dashboardData || dashboardData.error || dashboardData.success === false) {
+        console.error('❌ ADMIN PANEL - Dashboard API error:', dashboardData);
+        throw new Error(dashboardData?.error || 'Failed to load dashboard data');
+      }
+      
+      console.log('✅ ADMIN PANEL - Dashboard data received:', dashboardData);
+      
+      // Set analytics from dashboard stats
+      if (dashboardData.stats) {
+        setAnalytics(dashboardData.stats);
+      }
+      
+      // Set users from dashboard
+      if (dashboardData.recent_users) {
+        setUsers(dashboardData.recent_users.map((u: any) => ({
+          id: u.id,
+          name: u.name || u.email,
+          email: u.email,
+          role: u.role,
+          isActive: u.is_active !== false
+        })));
+      }
+      
+      // Fetch all users for users tab
+      try {
+        const allUsersData = await apiFetch('/admin/users');
+        if (!allUsersData || allUsersData.error || allUsersData.success === false) {
+          console.log('ℹ️ ADMIN PANEL - Users endpoint returned error, using dashboard users');
+        } else if (allUsersData.users) {
+          setUsers(allUsersData.users.map((u: any) => ({
+            id: u.id,
+            name: u.name || u.email,
+            email: u.email,
+            role: u.role,
+            isActive: u.is_active !== false
+          })));
+        }
+      } catch (userError) {
+        console.log('ℹ️ ADMIN PANEL - Using dashboard users (full user list not available)');
+      }
+      
+      // Fetch payments
+      try {
+        const paymentsData = await apiFetch('/admin/payments');
+        if (!paymentsData || paymentsData.error || paymentsData.success === false) {
+          console.log('ℹ️ ADMIN PANEL - Payments endpoint returned error, showing empty');
+          setPayments([]);
+        } else if (paymentsData.payments) {
+          setPayments(paymentsData.payments);
+        }
+      } catch (paymentError) {
+        console.log('ℹ️ ADMIN PANEL - Payments endpoint not available, showing empty');
+        setPayments([]);
+      }
+      
+      // Fetch listings
+      try {
+        const listingsData = await apiFetch('/admin/listings');
+        if (!listingsData || listingsData.error || listingsData.success === false) {
+          console.log('ℹ️ ADMIN PANEL - Listings endpoint returned error, showing empty');
+          setListings([]);
+        } else if (listingsData.listings) {
+          setListings(listingsData.listings);
+        }
+      } catch (listingError) {
+        console.log('ℹ️ ADMIN PANEL - Listings endpoint not available, showing empty');
+        setListings([]);
+      }
+      
+      // Only log success if we got here without errors
+      console.log('✅ ADMIN PANEL - All data loaded successfully');
+      
+    } catch (err: any) {
+      console.error('❌ ADMIN PANEL - Load error:', err);
+      setError(err.message || 'Failed to load admin data');
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
     <AdminLayout>
@@ -55,29 +182,46 @@ export default function AdminDashboard() {
       ) : (
         <>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-            <AdminPanelCard title="Users" value={mockUsers.length} description="Total users" />
-            <AdminPanelCard title="Listings" value={mockListings.length} description="Total listings" />
-            <AdminPanelCard title="Payments" value={mockPayments.length} description="Total payments" />
-            <AdminPanelCard title="AI Automations" value={mockAI.length} description="Active automations" />
+            <AdminPanelCard title="Users" value={analytics?.total_users || 0} description="Total users" />
+            <AdminPanelCard title="Products" value={analytics?.total_products || 0} description="Total products" />
+            <AdminPanelCard title="Commissions" value={`$${(analytics?.total_commissions || 0).toFixed(2)}`} description="Total commissions" />
+            <AdminPanelCard title="Withdrawals" value={analytics?.pending_withdrawals || 0} description="Pending withdrawals" />
           </div>
           <AdminSectionTabs sections={sections} active={active} onSelect={setActive} />
           {active === "users" && (
-            mockUsers.length === 0 ? <EmptyState message="No users found." /> : <AdminTable columns={["Name", "Email", "Role", "Status"]} data={mockUsers} />
+            users.length === 0 ? <EmptyState message="No users found." /> : <AdminTable columns={["Name", "Email", "Role", "Status"]} data={users.map(u => ({
+              Name: u.name,
+              Email: u.email,
+              Role: u.role,
+              Status: u.isActive ? "Active" : "Inactive"
+            }))} />
           )}
           {active === "listings" && (
-            mockListings.length === 0 ? <EmptyState message="No listings found." /> : <AdminTable columns={["Title", "Type", "Status"]} data={mockListings} />
+            listings.length === 0 ? <EmptyState message="No listings found." /> : <AdminTable columns={["Title", "Type", "Status"]} data={listings.map(l => ({
+              Title: l.title,
+              Type: l.type,
+              Status: l.status
+            }))} />
           )}
           {active === "payments" && (
-            mockPayments.length === 0 ? <EmptyState message="No payments found." /> : <AdminTable columns={["Date", "Amount", "User", "Status"]} data={mockPayments} />
+            payments.length === 0 ? <EmptyState message="No payments found." /> : <AdminTable columns={["Date", "Amount", "Status"]} data={payments.map(p => ({
+              Date: new Date(p.createdAt).toLocaleDateString(),
+              Amount: `$${p.amount.toFixed(2)}`,
+              Status: p.status
+            }))} />
           )}
           {active === "ai" && (
-            mockAI.length === 0 ? <EmptyState message="No AI automations found." /> : <AdminTable columns={["Name", "Status", "Runs"]} data={mockAI} />
+            aiAutomations.length === 0 ? <EmptyState message="No AI automations found." /> : <AdminTable columns={["Name", "Status", "Runs"]} data={aiAutomations} />
           )}
           {active === "analytics" && (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {mockAnalytics.length === 0 ? <EmptyState message="No analytics data." /> : mockAnalytics.map(a => (
-                <AdminPanelCard key={a.Metric} title={a.Metric} value={a.Value} description="" />
-              ))}
+              {!analytics ? <EmptyState message="No analytics data." /> : (
+                <>
+                  <AdminPanelCard title="Active Users" value={analytics.active_users.toLocaleString()} description="Currently active" />
+                  <AdminPanelCard title="Total Volume" value={`$${analytics.total_volume.toFixed(2)}`} description="Transaction volume" />
+                  <AdminPanelCard title="Active Campaigns" value={analytics.active_campaigns.toLocaleString()} description="Running campaigns" />
+                </>
+              )}
             </div>
           )}
           {active === "config" && (

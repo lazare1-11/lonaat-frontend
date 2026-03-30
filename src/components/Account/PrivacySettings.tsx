@@ -4,11 +4,11 @@ export default function PrivacySettings() {
     <section className="bg-white shadow rounded p-6 mb-6">
       <h2 className="text-xl font-semibold mb-4">Privacy Settings</h2>
       <form className="flex flex-col gap-3 mb-4">
-        <label className="flex items-center gap-2">
-          <input type="checkbox" defaultChecked /> Profile Visible
+        <label htmlFor="profile-visible" className="flex items-center gap-2">
+          <input id="profile-visible" name="profileVisible" type="checkbox" defaultChecked /> Profile Visible
         </label>
-        <label className="flex items-center gap-2">
-          <input type="checkbox" /> Allow Data Export
+        <label htmlFor="allow-data-export" className="flex items-center gap-2">
+          <input id="allow-data-export" name="allowDataExport" type="checkbox" /> Allow Data Export
         </label>
       </form>
       <button className="px-4 py-2 bg-gray-200 text-red-700 rounded mb-2">Request Data Export</button>

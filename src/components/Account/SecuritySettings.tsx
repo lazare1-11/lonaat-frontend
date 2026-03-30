@@ -4,9 +4,18 @@ export default function SecuritySettings() {
     <section className="bg-white shadow rounded p-6 mb-6">
       <h2 className="text-xl font-semibold mb-4">Security Settings</h2>
       <form className="mb-4 grid grid-cols-1 md:grid-cols-2 gap-4">
-        <input className="border rounded px-3 py-2" type="password" placeholder="Current Password" />
-        <input className="border rounded px-3 py-2" type="password" placeholder="New Password" />
-        <input className="border rounded px-3 py-2" type="password" placeholder="Confirm New Password" />
+        <div>
+          <label htmlFor="current-password" className="block text-sm font-medium mb-1">Current Password</label>
+          <input id="current-password" name="currentPassword" className="border rounded px-3 py-2 w-full" type="password" placeholder="Current Password" autoComplete="current-password" />
+        </div>
+        <div>
+          <label htmlFor="new-password" className="block text-sm font-medium mb-1">New Password</label>
+          <input id="new-password" name="newPassword" className="border rounded px-3 py-2 w-full" type="password" placeholder="New Password" autoComplete="new-password" />
+        </div>
+        <div>
+          <label htmlFor="confirm-password" className="block text-sm font-medium mb-1">Confirm New Password</label>
+          <input id="confirm-password" name="confirmPassword" className="border rounded px-3 py-2 w-full" type="password" placeholder="Confirm New Password" autoComplete="new-password" />
+        </div>
       </form>
       <button className="px-4 py-2 bg-blue-600 text-white rounded mb-4">Change Password</button>
       <div className="mb-4">

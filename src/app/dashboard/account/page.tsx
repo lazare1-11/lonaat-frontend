@@ -22,15 +22,13 @@ const sections = [
 
 export default function AccountDashboard() {
   const [active, setActive] = useState("profile");
-  // For i18n: language switcher with browser detection
-  const [lang, setLang] = useState("");
   return (
     <DashboardLayout>
       <div className="flex flex-col md:flex-row gap-8">
         <aside className="w-full md:w-56 mb-4 md:mb-0">
           <div className="mb-6">
             <label className="block text-xs font-semibold mb-1">Language</label>
-            <LanguageSelector value={lang} onChange={setLang} />
+            <LanguageSelector />
           </div>
           <nav className="flex flex-col gap-2">
             {sections.map(s => (

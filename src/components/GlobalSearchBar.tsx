@@ -18,6 +18,8 @@ export default function GlobalSearchBar({ onSearch }: GlobalSearchBarProps) {
     <form onSubmit={handleSubmit} className="flex items-center w-full max-w-xl mx-auto bg-white border rounded shadow-sm px-3 py-2 gap-2">
       <Search className="w-5 h-5 text-gray-400" />
       <input
+        id="global-search"
+        name="search"
         type="text"
         className="flex-1 outline-none bg-transparent text-base placeholder-gray-400"
         placeholder="Search anything... (e.g. Toyota, House in Yaoundé, Affiliate product)"

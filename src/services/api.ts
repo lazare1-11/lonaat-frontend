@@ -2,7 +2,7 @@
 import axios from "axios";
 import axiosRetry from "axios-retry";
 
-const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "") + "/api";
+import { API_BASE_URL } from "@/config/api";
 
 export const api = axios.create({
   baseURL: API_BASE_URL,
@@ -26,12 +26,18 @@ axiosRetry(api, {
 // Global API logging and error handling
 api.interceptors.request.use(
   (config) => {
-    // Log outgoing request
-    console.log("[API REQUEST]", {
-      method: config.method,
-      data: config.data,
-      params: config.params,
-    });
+    // Construct full URL
+    const fullUrl = `${config.baseURL || ''}${config.url || ''}`;
+    
+    // Log outgoing request with FULL URL
+    console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+    console.log('🌐 AXIOS API CALL:', fullUrl);
+    console.log('📍 Base URL:', config.baseURL);
+    console.log('📍 Endpoint:', config.url);
+    console.log('📋 Method:', config.method?.toUpperCase());
+    console.log('📦 Data:', config.data);
+    console.log('🔍 Params:', config.params);
+    console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
     return config;
   },
   (error) => {

@@ -62,11 +62,14 @@ function IntegrationPanel({ name, placeholder }: { name: string; placeholder?: b
         <div className="text-xs text-gray-400 italic">Coming soon</div>
       ) : (
         <>
+          <label htmlFor="api-key-input" className="block text-sm font-medium mb-2">API Key</label>
           <input
-            className="border rounded px-3 py-2 text-sm"
+            id="api-key-input"
+            name="apiKey"
+            className="border rounded px-3 py-2 text-sm w-full"
             placeholder="Enter API Key"
             value={apiKey}
-            onChange={e => setApiKey(e.target.value)}
+            onChange={(e) => setApiKey(e.target.value)}
             disabled={testing}
           />
           <div className="flex gap-2">
@@ -94,7 +97,7 @@ export default function APIIntegrations() {
           <h3 className="font-semibold mb-2 text-blue-700">{group.group}</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {group.items.map(item => (
-              <IntegrationPanel key={item.name} name={item.name} placeholder={item.placeholder} />
+              <IntegrationPanel key={`${group.group}-${item.name}`} name={item.name} placeholder={item.placeholder} />
             ))}
           </div>
         </div>

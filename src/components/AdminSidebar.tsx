@@ -7,6 +7,7 @@ const adminNavItems = [
   { label: "Payment Monitoring", href: "/admin/payments" },
   { label: "Analytics Overview", href: "/admin/analytics" },
   { label: "Platform Config", href: "/admin/config" },
+  { label: "AI System", href: "/admin/ai-system" },
 ];
 
 export default function AdminSidebar() {

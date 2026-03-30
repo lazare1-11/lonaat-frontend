@@ -4,6 +4,11 @@ import "./globals.css";
 
 import ClientWrapper from "@/components/ClientWrapper";
 import ClientLanguageBar from "@/components/ClientLanguageBar";
+import DevAutoLogin from "@/components/DevAutoLogin";
+import { AuthProvider } from "@/contexts/AuthContext";
+import { LanguageProvider } from "@/contexts/LanguageContext";
+import { ThemeProvider } from "@/contexts/ThemeContext";
+import { ToastProvider } from "@/contexts/ToastContext";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -26,11 +31,20 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+    <html lang="en" suppressHydrationWarning className="dark">
+      <body className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-text transition-colors`}>
         <ClientWrapper>
-          <ClientLanguageBar />
-          {children}
+          <ThemeProvider>
+            <LanguageProvider>
+              <AuthProvider>
+                <ToastProvider>
+                  {/* <DevAutoLogin /> */}
+                  <ClientLanguageBar />
+                  {children}
+                </ToastProvider>
+              </AuthProvider>
+            </LanguageProvider>
+          </ThemeProvider>
         </ClientWrapper>
       </body>
     </html>

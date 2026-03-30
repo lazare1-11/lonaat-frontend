@@ -9,7 +9,7 @@ interface AffiliateNetworkCardProps {
 export default function AffiliateNetworkCard({ name, description, logoUrl, stats }: AffiliateNetworkCardProps) {
   return (
     <div className="bg-white shadow rounded p-4 flex gap-4 items-center">
-      {logoUrl && <img src={logoUrl} alt={name} className="w-12 h-12 rounded" />}
+      {logoUrl && <img src={logoUrl} alt={name} className="w-12 h-12 rounded" onError={(e) => { e.currentTarget.src = "/images/default.svg"; }} />}
       <div className="flex-1">
         <div className="font-semibold text-lg">{name}</div>
         <div className="text-gray-600 text-sm mb-1">{description}</div>

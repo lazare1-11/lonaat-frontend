@@ -67,7 +67,7 @@ export default function FixVerificationPage() {
     // Test 3: Login
     try {
       console.log('🧪 Testing POST /api/auth/login...');
-      const response = await fetch(`${API_BASE_URL}/auth/login`, {
+      const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: 'lonaat64@gmail.com', password: 'Far@el11' })
@@ -76,26 +76,26 @@ export default function FixVerificationPage() {
       console.log('✅ POST /api/auth/login response:', data);
       addResult('POST /api/auth/login', response.ok ? 'success' : 'error', 
         `Status: ${response.status}, Success: ${data.success}, Token: ${!!data.token}`, 
-        `${API_BASE_URL}/auth/login`);
+        `${API_BASE_URL}/api/auth/login`);
     } catch (error) {
       console.error('❌ POST /api/auth/login failed:', error);
       const message = error instanceof Error ? error.message : String(error);
-      addResult('POST /api/auth/login', 'error', `Error: ${message}`, `${API_BASE_URL}/auth/login`);
+      addResult('POST /api/auth/login', 'error', `Error: ${message}`, `${API_BASE_URL}/api/auth/login`);
     }
 
     // Test 4: Auth Me (should fail without token)
     try {
       console.log('🧪 Testing GET /api/auth/me (no token)...');
-      const response = await fetch(`${API_BASE_URL}/auth/me`);
+      const response = await fetch(`${API_BASE_URL}/api/auth/me`);
       const data = await response.json();
       console.log('✅ GET /api/auth/me response:', data);
       addResult('GET /api/auth/me (no token)', response.ok ? 'success' : 'error', 
         `Status: ${response.status}, Error: ${data.error || 'Success'}`, 
-        `${API_BASE_URL}/auth/me`);
+        `${API_BASE_URL}/api/auth/me`);
     } catch (error) {
       console.error('❌ GET /api/auth/me failed:', error);
       const message = error instanceof Error ? error.message : String(error);
-      addResult('GET /api/auth/me (no token)', 'error', `Error: ${message}`, `${API_BASE_URL}/auth/me`);
+      addResult('GET /api/auth/me (no token)', 'error', `Error: ${message}`, `${API_BASE_URL}/api/auth/me`);
     }
 
     setLoading(false);

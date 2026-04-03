@@ -56,7 +56,7 @@ export const authService = {
     console.log('📧 Email:', email);
     
     try {
-      const response = await apiCall('/auth/login', {
+      const response = await apiCall('/api/auth/login', {
         method: 'POST',
         body: JSON.stringify({ email, password }),
       });
@@ -102,7 +102,7 @@ export const authService = {
   },
 
   register: async (data: { email: string; password: string; name?: string }) => {
-    const response = await apiCall('/auth/register', {
+    const response = await apiCall('/api/auth/register', {
       method: 'POST',
       body: JSON.stringify(data),
     });

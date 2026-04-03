@@ -73,7 +73,7 @@ export default function CrossBrowserTestPage() {
 
     // Test 2: Login with Token Storage
     try {
-      const loginResponse = await fetch(`${API_BASE_URL}/auth/login`, {
+      const loginResponse = await fetch(`${API_BASE_URL}/api/auth/login`, {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
@@ -129,7 +129,7 @@ export default function CrossBrowserTestPage() {
     try {
       const token = localStorage.getItem('token');
       if (token) {
-        const authResponse = await fetch(`${API_BASE_URL}/auth/me`, {
+        const authResponse = await fetch(`${API_BASE_URL}/api/auth/me`, {
           method: 'GET',
           credentials: 'include',
           headers: { 

@@ -47,7 +47,8 @@ export default function FixVerificationPage() {
       addResult('GET /api', 'success', `Status: ${response.status}, API: ${data.name}`, API_BASE_URL);
     } catch (error) {
       console.error('❌ GET /api failed:', error);
-      addResult('GET /api', 'error', `Error: ${error.message}`, API_BASE_URL);
+      const message = error instanceof Error ? error.message : String(error);
+      addResult('GET /api', 'error', `Error: ${message}`, API_BASE_URL);
     }
 
     // Test 2: Health Check
@@ -59,7 +60,8 @@ export default function FixVerificationPage() {
       addResult('GET /api/health', 'success', `Status: ${response.status}, Health: ${data.status}`, `${API_BASE_URL}/health`);
     } catch (error) {
       console.error('❌ GET /api/health failed:', error);
-      addResult('GET /api/health', 'error', `Error: ${error.message}`, `${API_BASE_URL}/health`);
+      const message = error instanceof Error ? error.message : String(error);
+      addResult('GET /api/health', 'error', `Error: ${message}`, `${API_BASE_URL}/health`);
     }
 
     // Test 3: Login
@@ -77,7 +79,8 @@ export default function FixVerificationPage() {
         `${API_BASE_URL}/auth/login`);
     } catch (error) {
       console.error('❌ POST /api/auth/login failed:', error);
-      addResult('POST /api/auth/login', 'error', `Error: ${error.message}`, `${API_BASE_URL}/auth/login`);
+      const message = error instanceof Error ? error.message : String(error);
+      addResult('POST /api/auth/login', 'error', `Error: ${message}`, `${API_BASE_URL}/auth/login`);
     }
 
     // Test 4: Auth Me (should fail without token)
@@ -91,7 +94,8 @@ export default function FixVerificationPage() {
         `${API_BASE_URL}/auth/me`);
     } catch (error) {
       console.error('❌ GET /api/auth/me failed:', error);
-      addResult('GET /api/auth/me (no token)', 'error', `Error: ${error.message}`, `${API_BASE_URL}/auth/me`);
+      const message = error instanceof Error ? error.message : String(error);
+      addResult('GET /api/auth/me (no token)', 'error', `Error: ${message}`, `${API_BASE_URL}/auth/me`);
     }
 
     setLoading(false);

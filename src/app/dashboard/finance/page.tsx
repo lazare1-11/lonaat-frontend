@@ -321,7 +321,7 @@ export default function FinanceCenterPage() {
                     {wallet.tokens.toLocaleString()}
                   </div>
                   <div className="text-xs text-gray-500 mt-2">
-                    {tokenBalance ? (tokenBalance?.pricing?.tokenPrice || tokenBalance?.tokenPrice || 10) + ' ' + (wallet.currency || 'XAF') + ' per token' : 'Loading...'}
+                    {tokenBalance ? (tokenBalance?.pricing?.tokenPrice || 10) + ' ' + (wallet.currency || 'XAF') + ' per token' : 'Loading...'}
                   </div>
                 </>
               ) : (
@@ -334,7 +334,7 @@ export default function FinanceCenterPage() {
                     {(wallet.tokens || 0).toLocaleString()}
                   </div>
                   <div className="text-xs text-gray-500 mt-2">
-                    {tokenBalance ? (tokenBalance?.pricing?.tokenPrice || tokenBalance?.tokenPrice || 10) + ' ' + (wallet.currency || 'XAF') + ' per token' : 'Loading...'}
+                    {tokenBalance ? (tokenBalance?.pricing?.tokenPrice || 10) + ' ' + (wallet.currency || 'XAF') + ' per token' : 'Loading...'}
                   </div>
                 </div>
               )}

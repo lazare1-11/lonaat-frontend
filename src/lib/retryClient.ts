@@ -42,7 +42,7 @@ class RetryClient {
    */
   async get(url: string, options: RetryOptions = {}): Promise<any> {
     const mergedOptions = { ...this.defaultOptions, ...options };
-    const { maxRetries, baseDelay, maxDelay, retryCondition } = mergedOptions;
+    const { maxRetries = 0, baseDelay = 0, maxDelay = 0, retryCondition = () => false } = mergedOptions;
 
     let lastError: any;
 
@@ -77,13 +77,15 @@ class RetryClient {
       } catch (error) {
         lastError = error;
 
+        const message = error instanceof Error ? error.message : String(error);
+
         // Don't retry if it's the last attempt or retry condition fails
         if (attempt === maxRetries || !retryCondition(error)) {
           break;
         }
 
         const delay = this.calculateDelay(attempt, baseDelay, maxDelay);
-        console.warn(`⚠️ Request failed (attempt ${attempt + 1}/${maxRetries + 1}), retrying in ${delay}ms:`, error.message);
+        console.warn(`⚠️ Request failed (attempt ${attempt + 1}/${maxRetries + 1}), retrying in ${delay}ms:`, message);
         
         await this.wait(delay);
       }
@@ -104,7 +106,7 @@ class RetryClient {
     }
 
     const mergedOptions = { ...this.defaultOptions, ...options };
-    const { maxRetries, baseDelay, maxDelay, retryCondition } = mergedOptions;
+    const { maxRetries = 0, baseDelay = 0, maxDelay = 0, retryCondition = () => false } = mergedOptions;
 
     let lastError: any;
 
@@ -140,12 +142,14 @@ class RetryClient {
       } catch (error) {
         lastError = error;
 
+        const message = error instanceof Error ? error.message : String(error);
+
         if (attempt === maxRetries || !retryCondition(error)) {
           break;
         }
 
         const delay = this.calculateDelay(attempt, baseDelay, maxDelay);
-        console.warn(`⚠️ Idempotent request failed (attempt ${attempt + 1}/${maxRetries + 1}), retrying in ${delay}ms:`, error.message);
+        console.warn(`⚠️ Idempotent request failed (attempt ${attempt + 1}/${maxRetries + 1}), retrying in ${delay}ms:`, message);
         
         await this.wait(delay);
       }

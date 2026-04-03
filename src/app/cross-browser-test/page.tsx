@@ -146,7 +146,8 @@ export default function CrossBrowserTestPage() {
           });
         } else {
           const errorData = await authResponse.json();
-          addResult('Authorization Header', 'error', `Bearer token failed: ${errorData.error}`, {
+          const message = errorData.error || 'Unknown error';
+          addResult('Authorization Header', 'error', `Bearer token failed: ${message}`, {
             status: authResponse.status
           });
         }
@@ -154,7 +155,8 @@ export default function CrossBrowserTestPage() {
         addResult('Authorization Header', 'warning', 'No token available for testing');
       }
     } catch (error) {
-      addResult('Authorization Header', 'error', `Network error: ${error.message}`);
+      const message = error instanceof Error ? error.message : String(error);
+      addResult('Authorization Header', 'error', `Network error: ${message}`);
     }
 
     // Test 4: CORS Headers
@@ -178,7 +180,8 @@ export default function CrossBrowserTestPage() {
       addResult('CORS Headers', response.ok ? 'success' : 'warning', 
         'CORS configuration checked', corsHeaders);
     } catch (error) {
-      addResult('CORS Headers', 'error', `CORS test failed: ${error.message}`);
+      const message = error instanceof Error ? error.message : String(error);
+      addResult('CORS Headers', 'error', `CORS test failed: ${message}`);
     }
 
     // Test 5: Cookie Persistence
@@ -189,7 +192,8 @@ export default function CrossBrowserTestPage() {
         hasLocalStorage: typeof Storage !== 'undefined'
       });
     } catch (error) {
-      addResult('Cookie Persistence', 'error', `Cookie access failed: ${error.message}`);
+      const message = error instanceof Error ? error.message : String(error);
+      addResult('Cookie Persistence', 'error', `Cookie access failed: ${message}`);
     }
 
     // Update auth status

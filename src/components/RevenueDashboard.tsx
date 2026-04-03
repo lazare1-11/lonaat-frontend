@@ -117,6 +117,7 @@ export default function RevenueDashboard() {
 
   if (loading) return <div>Loading dashboard...</div>;
   if (error) return <div>{error}</div>;
+  if (!metrics) return <div>Loading dashboard...</div>;
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-US', {

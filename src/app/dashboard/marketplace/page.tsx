@@ -572,6 +572,7 @@ export default function MarketplacePage() {
               </div>
             ))}
           </div>
+          </div>
         )}
 
         {/* Empty State */}

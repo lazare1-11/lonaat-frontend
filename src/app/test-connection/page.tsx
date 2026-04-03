@@ -21,7 +21,8 @@ export default function TestConnectionPage() {
       const data = await response.json();
       addResult('Health Check', 'success', `Status: ${response.status}, Data: ${JSON.stringify(data)}`, `${API_BASE_URL}/health`);
     } catch (error) {
-      addResult('Health Check', 'error', `Error: ${error.message}`, `${API_BASE_URL}/health`);
+      const message = error instanceof Error ? error.message : String(error);
+      addResult('Health Check', 'error', `Error: ${message}`, `${API_BASE_URL}/health`);
     }
 
     // Test 2: Auth login
@@ -34,7 +35,8 @@ export default function TestConnectionPage() {
       const data = await response.json();
       addResult('Login', response.ok ? 'success' : 'error', `Status: ${response.status}, Has Token: ${!!data.token}`, `${API_BASE_URL}/auth/login`);
     } catch (error) {
-      addResult('Login', 'error', `Error: ${error.message}`, `${API_BASE_URL}/auth/login`);
+      const message = error instanceof Error ? error.message : String(error);
+      addResult('Login', 'error', `Error: ${message}`, `${API_BASE_URL}/auth/login`);
     }
 
     // Test 3: Auth me (should fail without token)
@@ -43,7 +45,8 @@ export default function TestConnectionPage() {
       const data = await response.json();
       addResult('Auth/Me (No Token)', response.ok ? 'success' : 'error', `Status: ${response.status}, Message: ${data.error || 'Success'}`, `${API_BASE_URL}/auth/me`);
     } catch (error) {
-      addResult('Auth/Me (No Token)', 'error', `Error: ${error.message}`, `${API_BASE_URL}/auth/me`);
+      const message = error instanceof Error ? error.message : String(error);
+      addResult('Auth/Me (No Token)', 'error', `Error: ${message}`, `${API_BASE_URL}/auth/me`);
     }
 
     setLoading(false);

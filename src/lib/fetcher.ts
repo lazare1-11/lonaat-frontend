@@ -65,8 +65,6 @@ export async function fetcher(url: string, options: RequestInit = {}) {
   }
 }
 
-// Use centralized API configuration
-import { API_BASE_URL } from '@/config/api';
 export const API_BASE = API_BASE_URL;
 
 // Pre-configured fetcher for API endpoints

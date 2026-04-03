@@ -30,6 +30,7 @@ interface PropertyDetail {
     name: string | null;
     email: string;
     phone: string | null;
+    createdAt?: string;
   };
 }
 
@@ -329,7 +330,7 @@ export default function PropertyDetailPage() {
                     {property.user.name || 'Anonymous Seller'}
                   </div>
                   <div className="text-sm text-gray-600">
-                    Member since {new Date(property.user.createdAt).toLocaleDateString()}
+                    Member since {property.user.createdAt ? new Date(property.user.createdAt).toLocaleDateString() : 'N/A'}
                   </div>
                 </div>
               </div>

@@ -69,9 +69,11 @@ export function createDebugWrapper<T extends any[], R>(
       });
       return result;
     } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      const stack = error instanceof Error ? error.stack : undefined;
       console.error(`🔍 DEBUG [FUNCTION_ERROR]: ${functionName}:`, {
-        error: error.message,
-        stack: error.stack,
+        error: message,
+        stack,
         timestamp: new Date().toISOString()
       });
       throw error;
